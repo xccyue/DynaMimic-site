@@ -697,6 +697,10 @@
       background: #ffffff;
     }
 
+    @media (max-width: 1300px) {
+      .hero { padding-bottom: 4rem; }
+      .bg-toggle { bottom: 1rem; }
+    }
     @media (max-width: 860px) {
       .hero-metrics { grid-template-columns: repeat(2, 1fr); }
       .editorial-grid, .eq-grid, .skill-strip, .two-fig, .ds-grid { grid-template-columns: 1fr; }
@@ -724,8 +728,8 @@
 
   <!-- Full-Bleed Cinematic Robotics Hero -->
   <header id="top" class="hero">
-    <video id="heroBgVideo" class="hero-bg-video" autoplay muted loop playsinline poster="assets/teaser.png">
-      <source src="assets/dynamimic_demo.mp4" type="video/mp4" />
+    <video id="heroBgVideo" class="hero-bg-video" muted loop playsinline preload="metadata" poster="assets/highlights.jpg" aria-hidden="true">
+      <source src="assets/highlights.mp4" type="video/mp4" />
     </video>
     <div class="hero-scrim"></div>
 
@@ -821,7 +825,7 @@
       </p>
 
       <div class="cinema-box">
-        <video controls preload="metadata" playsinline poster="assets/teaser.png">
+        <video controls preload="none" playsinline poster="assets/teaser.png">
           <source src="assets/dynamimic_demo.mp4" type="video/mp4" />
         </video>
       </div>
@@ -1231,10 +1235,57 @@
 
     const bgVid = document.getElementById('heroBgVideo');
     const bgToggle = document.getElementById('bgToggle');
+    const motionPref = matchMedia('(prefers-reduced-motion: reduce)');
+    const fullVideo = document.querySelector('.cinema-box video');
+    let pausedByUser = motionPref.matches;
+    let heroVisible = true;
+    function syncBackground() {
+      if (pausedByUser || !heroVisible || document.hidden || !fullVideo.paused) bgVid.pause();
+      else bgVid.play().catch(updateToggle);
+    }
+    function updateToggle() {
+      bgToggle.textContent = bgVid.paused ? 'Play BG' : 'Pause BG';
+      bgToggle.setAttribute('aria-label', bgVid.paused ? 'Play background highlights' : 'Pause background highlights');
+    }
+    bgVid.onplay = bgVid.onpause = updateToggle;
     bgToggle.addEventListener('click', () => {
-      if (bgVid.paused) { bgVid.play(); bgToggle.textContent = 'Pause BG'; }
-      else { bgVid.pause(); bgToggle.textContent = 'Play BG'; }
+      pausedByUser = !bgVid.paused;
+      if (!pausedByUser) fullVideo.pause();
+      syncBackground();
     });
+    document.addEventListener('visibilitychange', syncBackground);
+    motionPref.addEventListener('change', () => {
+      pausedByUser = motionPref.matches;
+      syncBackground();
+    });
+    fullVideo.onplay = fullVideo.onpause = syncBackground;
+    new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      syncBackground();
+    }).observe(bgVid);
+
+    // Keep A3 inside the portrait crop as it crosses the frame in the three original highlights.
+    const framing = [
+      [[0, .71], [.9, .65], [1.5, .55], [2.25, .42], [3.3, .33], [4.5, .23], [5.97, .14]],
+      [[5.97, .37], [8.4, .44], [11, .48], [14, .54], [16.2, .62]],
+      [[16.2, .4], [18.7, .39], [20, .49], [21.2, .50]]
+    ];
+    function frameHero() {
+      const t = bgVid.currentTime;
+      const points = framing[t < 5.9666 ? 0 : t < 16.2 ? 1 : 2];
+      let i = 1;
+      while (i < points.length - 1 && t > points[i][0]) ++i;
+      const [t0, x0] = points[i-1], [t1, x1] = points[i];
+      const x = x0 + (x1-x0)*(t-t0)/(t1-t0);
+      const portrait = Math.max(0, Math.min(1, (1.65 - bgVid.clientWidth/bgVid.clientHeight) / 1.1));
+      bgVid.style.objectPosition = (50 + (100*x-50)*portrait) + '% 50%';
+      bgVid.style.transform = t >= 16.2 ? 'scale(1.16)' : '';
+    }
+    bgVid.addEventListener('timeupdate', frameHero);
+    window.addEventListener('resize', frameHero);
+    frameHero();
+    updateToggle();
+    syncBackground();
 
     document.querySelectorAll('.seg-tabs[data-tab-group]').forEach((group) => {
       const gid = group.dataset.tabGroup;
