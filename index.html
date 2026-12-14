@@ -190,14 +190,54 @@
       margin-left: 1px;
     }
     .hero-affils {
-      font-size: 0.84rem;
-      color: rgba(255, 255, 255, 0.58);
       display: flex;
-      flex-wrap: wrap;
-      gap: 0.3rem 1.35rem;
-      margin-bottom: 2rem;
+      align-items: center;
+      gap: clamp(1.5rem, 3vw, 2.7rem);
+      margin: 1.35rem 0 2.1rem;
     }
-    .hero-affils sup { color: #f87171; margin-right: 2px; }
+    .hero-affils a {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 0.4rem;
+      text-decoration: none;
+      color: #f87171;
+    }
+    .hero-affils sup {
+      font-size: 0.72rem;
+      line-height: 1;
+      font-weight: 500;
+    }
+    .hero-affils img {
+      display: block;
+      width: var(--logo-width);
+      height: auto;
+      max-width: calc(100% - 1rem);
+      transition: opacity 0.18s ease;
+    }
+    .hero-affils a:hover img { opacity: 0.8; }
+    .hero-affils a:focus-visible {
+      outline: 2px solid white;
+      outline-offset: 6px;
+    }
+    .affil-anu { --logo-width: 124px; }
+    .affil-agibot { --logo-width: 130px; }
+    .affil-hkust { --logo-width: 210px; }
+    .affil-bit { --logo-width: 194px; }
+    @media (max-width: 880px) {
+      .hero-affils {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-width: 480px;
+        gap: 1.4rem 1.25rem;
+      }
+    }
+    @media (max-width: 540px) {
+      .hero-affils { gap: 1.2rem 1rem; }
+      .hero-affils a { gap: 0.25rem; }
+      .hero-affils sup { font-size: 0.65rem; }
+      .affil-anu { --logo-width: 25vw; }
+      .affil-agibot { --logo-width: 26vw; }
+    }
 
     .hero-actions {
       display: flex;
@@ -434,6 +474,10 @@
       margin-top: 2.2rem;
       padding-top: 2rem;
       border-top: 1px solid var(--line);
+    }
+    @media (max-width: 1100px) {
+      .eq-item { min-width: 0; }
+      .eq-math .katex-display { min-width: max-content; }
     }
     .eq-item h4 {
       font-family: var(--font-display);
@@ -714,11 +758,19 @@
         <span>Daqi Liu<sup>2</sup></span>
       </div>
 
-      <div class="hero-affils">
-        <span><sup>1</sup>The Australian National University</span>
-        <span><sup>2</sup>AgiBot</span>
-        <span><sup>3</sup>The Hong Kong University of Science and Technology (Guangzhou)</span>
-        <span><sup>4</sup>Beijing Institute of Technology</span>
+      <div class="hero-affils" role="group" aria-label="Author affiliations">
+        <a class="affil-anu" href="https://www.anu.edu.au/" target="_blank" rel="noopener noreferrer" title="The Australian National University">
+          <sup>1</sup><img src="assets/anu.svg" alt="The Australian National University" width="124" height="44" />
+        </a>
+        <a class="affil-agibot" href="https://www.agibot.com/" target="_blank" rel="noopener noreferrer" title="AgiBot">
+          <sup>2</sup><img src="assets/agibot.png" alt="AgiBot" width="243" height="58" />
+        </a>
+        <a class="affil-hkust" href="https://www.hkust-gz.edu.cn/" target="_blank" rel="noopener noreferrer" title="The Hong Kong University of Science and Technology (Guangzhou)">
+          <sup>3</sup><img src="assets/hkust-gz.png" alt="The Hong Kong University of Science and Technology (Guangzhou)" width="566" height="108" />
+        </a>
+        <a class="affil-bit" href="https://english.bit.edu.cn/" target="_blank" rel="noopener noreferrer" title="Beijing Institute of Technology">
+          <sup>4</sup><img src="assets/bit.png" alt="Beijing Institute of Technology" width="219" height="45" />
+        </a>
       </div>
 
       <div class="hero-actions">
