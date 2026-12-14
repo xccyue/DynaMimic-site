@@ -170,73 +170,63 @@
       letter-spacing: -0.02em;
       color: rgba(255, 255, 255, 0.86);
       margin-bottom: 1.7rem;
-      max-width: 720px;
+      max-width: 880px;
+      text-wrap: balance;
     }
     .hero-authors {
       font-size: 0.97rem;
       color: rgba(255, 255, 255, 0.92);
       line-height: 1.75;
-      max-width: 820px;
-      margin-bottom: 0.45rem;
+      max-width: 100%;
+      text-wrap: balance;
     }
     .hero-authors span {
       display: inline-block;
-      margin-right: 0.9rem;
+      margin-right: 0.76rem;
       font-weight: 500;
     }
+    .hero-authors span:last-child { margin-right: 0; }
     .hero-authors sup {
       color: #f87171;
       font-size: 0.72em;
       margin-left: 1px;
     }
+    /* Institutional marks follow the order of the author superscripts. */
     .hero-affils {
-      display: flex;
+      display: grid;
+      grid-template-columns: 14fr 15fr 23fr 22fr;
+      gap: clamp(1.5rem, 4vw, 3.4rem);
       align-items: center;
-      gap: clamp(1.5rem, 3vw, 2.7rem);
-      margin: 1.35rem 0 2.1rem;
+      max-width: 892px;
+      margin: 1.7rem 0 2rem;
     }
     .hero-affils a {
-      display: inline-flex;
-      align-items: flex-start;
-      gap: 0.4rem;
-      text-decoration: none;
-      color: #f87171;
-    }
-    .hero-affils sup {
-      font-size: 0.72rem;
-      line-height: 1;
-      font-weight: 500;
+      display: flex;
+      min-width: 0;
+      align-items: center;
+      min-height: 44px;
+      justify-content: center;
     }
     .hero-affils img {
       display: block;
-      width: var(--logo-width);
+      width: 100%;
       height: auto;
-      max-width: calc(100% - 1rem);
       transition: opacity 0.18s ease;
     }
-    .hero-affils a:hover img { opacity: 0.8; }
+    .hero-affils a:hover img { opacity: 0.82; }
     .hero-affils a:focus-visible {
       outline: 2px solid white;
       outline-offset: 6px;
     }
-    .affil-anu { --logo-width: 124px; }
-    .affil-agibot { --logo-width: 130px; }
-    .affil-hkust { --logo-width: 210px; }
-    .affil-bit { --logo-width: 194px; }
-    @media (max-width: 880px) {
+    @media (max-width: 760px) {
       .hero-affils {
-        display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        max-width: 480px;
-        gap: 1.4rem 1.25rem;
+        max-width: 465px;
+        gap: 0.7rem 1.65rem;
+        margin: 1.25rem 0 1.6rem;
       }
-    }
-    @media (max-width: 540px) {
-      .hero-affils { gap: 1.2rem 1rem; }
-      .hero-affils a { gap: 0.25rem; }
-      .hero-affils sup { font-size: 0.65rem; }
-      .affil-anu { --logo-width: 25vw; }
-      .affil-agibot { --logo-width: 26vw; }
+      .affil-anu img { width: 67%; }
+      .affil-agibot img { width: 74%; }
     }
 
     .hero-actions {
@@ -760,16 +750,16 @@
 
       <div class="hero-affils" role="group" aria-label="Author affiliations">
         <a class="affil-anu" href="https://www.anu.edu.au/" target="_blank" rel="noopener noreferrer" title="The Australian National University">
-          <sup>1</sup><img src="assets/anu.svg" alt="The Australian National University" width="124" height="44" />
+          <img src="assets/anu.svg" alt="The Australian National University" width="124" height="44" />
         </a>
         <a class="affil-agibot" href="https://www.agibot.com/" target="_blank" rel="noopener noreferrer" title="AgiBot">
-          <sup>2</sup><img src="assets/agibot.png" alt="AgiBot" width="243" height="58" />
+          <img src="assets/agibot.png" alt="AgiBot" width="243" height="58" />
         </a>
         <a class="affil-hkust" href="https://www.hkust-gz.edu.cn/" target="_blank" rel="noopener noreferrer" title="The Hong Kong University of Science and Technology (Guangzhou)">
-          <sup>3</sup><img src="assets/hkust-gz.png" alt="The Hong Kong University of Science and Technology (Guangzhou)" width="566" height="108" />
+          <img src="assets/hkust-gz.png" alt="The Hong Kong University of Science and Technology (Guangzhou)" width="566" height="108" />
         </a>
         <a class="affil-bit" href="https://english.bit.edu.cn/" target="_blank" rel="noopener noreferrer" title="Beijing Institute of Technology">
-          <sup>4</sup><img src="assets/bit.png" alt="Beijing Institute of Technology" width="219" height="45" />
+          <img src="assets/bit.png" alt="Beijing Institute of Technology" width="219" height="45" />
         </a>
       </div>
 
