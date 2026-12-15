@@ -24,7 +24,6 @@
       --bg: #ffffff;
       --bg-alt: #f7f8fa;
       --dark: #07090e;
-      --dark-surface: #10141f;
       --ours: #c93326;
       --ours-tint: #fdf5f4;
       --base: #5b667a;
@@ -347,8 +346,6 @@
       margin-bottom: 2.3rem;
     }
 
-    #release .sec-desc a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-
     /* Cinema Video Frame */
     .cinema-box {
       border-radius: 14px;
@@ -587,54 +584,6 @@
       margin-top: 2.2rem;
     }
 
-    /* Datasets & Code Release */
-    .ds-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.75rem;
-      padding-top: 0.5rem;
-    }
-    .ds-col {
-      border-top: 2px solid var(--ink);
-      padding-top: 1.15rem;
-    }
-    .ds-col .tag {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--ours);
-      font-weight: 600;
-    }
-    .ds-col h3 {
-      font-family: var(--font-display);
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin: 0.3rem 0 0.5rem;
-    }
-    .ds-col p {
-      font-size: 0.88rem;
-      color: var(--ink-2);
-      margin-bottom: 0.85rem;
-    }
-    .ds-stat {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--ink-3);
-    }
-    .code-box {
-      margin-top: 2.2rem;
-      background: var(--dark-surface);
-      color: #e2e8f0;
-      border-radius: 12px;
-      padding: 1.25rem 1.5rem;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
-      line-height: 1.7;
-      overflow-x: auto;
-    }
-    .code-box .cm { color: #64748b; }
-
     /* BibTeX */
     .bib-box {
       position: relative;
@@ -702,7 +651,7 @@
     }
     @media (max-width: 860px) {
       .hero-metrics { grid-template-columns: repeat(2, 1fr); }
-      .editorial-grid, .eq-grid, .skill-strip, .two-fig, .ds-grid { grid-template-columns: 1fr; }
+      .editorial-grid, .eq-grid, .skill-strip, .two-fig { grid-template-columns: 1fr; }
       .nav-links { display: none; }
       section { padding: 3.6rem 0; }
     }
@@ -745,7 +694,7 @@
         <a href="#abstract">Overview</a>
         <a href="#method">Method</a>
         <a href="#benchmarks">Benchmarks</a>
-        <a href="#release">Code &amp; Data</a>
+        <a href="https://github.com/AgibotTech/Dynamimic" target="_blank" rel="noopener noreferrer">Code &amp; Data</a>
         <a href="#citation">Cite</a>
       </div>
     </div>
@@ -805,9 +754,9 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           Full HD Video
         </a>
-        <a class="hbtn" href="#release">
+        <a class="hbtn" href="https://github.com/AgibotTech/Dynamimic" target="_blank" rel="noopener noreferrer">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-          Code &amp; A3 Data
+          Code &amp; Data
         </a>
         <a class="hbtn" href="#citation">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
@@ -1204,47 +1153,10 @@
     </div>
   </section>
 
-  <!-- Section 5: Open-Source Datasets & Code -->
-  <section id="release">
+  <!-- Section 5: Citation -->
+  <section id="citation">
     <div class="wrap">
-      <div class="sec-eyebrow">05 &mdash; Code and Data</div>
-      <h2 class="sec-h">A3 Codebase &amp; Preprocessed Datasets</h2>
-      <p class="sec-desc">
-        The <a href="https://github.com/AgibotTech/Dynamimic" target="_blank" rel="noopener noreferrer">training and evaluation code</a> and <a href="https://github.com/AgibotTech/Dynamimic/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer">three 50 Hz datasets</a> are currently private. Both links require access to the AgiBot repository.
-      </p>
-
-      <div class="ds-grid">
-        <div class="ds-col">
-          <div class="tag">Flat Ground</div>
-          <h3>A3 LAFAN1</h3>
-          <p>60 full-length locomotion, dance, fall, and recovery motions retargeted to the 29-DoF A3 humanoid.</p>
-          <div class="ds-stat">60 clips &middot; 639,361 frames &middot; 50 Hz</div>
-        </div>
-        <div class="ds-col">
-          <div class="tag">Terrain Atlas</div>
-          <h3>A3 Parkour</h3>
-          <p>Dynamic box vaults, climbs, and rolling dismounts paired with a static terrain heightfield atlas (<code>terrain_atlas.npz</code>).</p>
-          <div class="ds-stat">22 clips &middot; 9,018 frames &middot; 50 Hz</div>
-        </div>
-        <div class="ds-col">
-          <div class="tag">Terrain Bank</div>
-          <h3>A3 GRAIL Terrain</h3>
-          <p>Large-scale multi-terrain locomotion across curbs, stairs, and slopes paired with <code>terrain_bank.npz</code>.</p>
-          <div class="ds-stat">9,736 clips &middot; 4,858,264 frames &middot; 50 Hz</div>
-        </div>
-      </div>
-
-      <div class="code-box"><span class="cm"># Train DynaMimic on LAFAN1, A3 Parkour, or GRAIL</span>
-./supermimic/train.sh dynamimic runs/lafan_dynamimic   --dataset lafan   --runner.max-learner-cycles 40000
-./supermimic/train.sh dynamimic runs/parkour_dynamimic --dataset parkour --runner.max-learner-cycles 40000
-./supermimic/train.sh dynamimic runs/grail_dynamimic   --dataset grail   --runner.max-learner-cycles 40000</div>
-    </div>
-  </section>
-
-  <!-- Section 6: Citation -->
-  <section id="citation" class="alt">
-    <div class="wrap">
-      <div class="sec-eyebrow">06 &mdash; Citation</div>
+      <div class="sec-eyebrow">05 &mdash; Citation</div>
       <h2 class="sec-h">BibTeX</h2>
       <p class="sec-desc">If you find DynaMimic or our A3 release useful in your research, please cite:</p>
 
