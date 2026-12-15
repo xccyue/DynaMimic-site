@@ -1196,37 +1196,53 @@
     let pausedByUser = motionPref.matches;
     const hero = bgVid.parentElement;
     let heroVisible = false;
-    // Use complete local blobs so network stalls cannot interrupt a playing shot.
+    // Buffer each shot before playing it. Keep its original timeline for mobile framing.
     const reel = 'assets/highlights.mp4?v=2';
-    let loading = false;
+    const shotStarts = [0, 179 / 30, 486 / 30];
+    const shots = [];
+    let currentShot = 0, loading = false, completeReel;
     async function bufferedClip(url) {
       const response = await fetch(url);
       if (!response.ok) throw new Error('Video unavailable');
       return URL.createObjectURL(await response.blob());
     }
+    function playShot(index) {
+      currentShot = index;
+      bgVid.src = shots[index];
+      bgVid.loop = shots.length === 1;
+      syncBackground();
+    }
+    bgVid.addEventListener('ended', () => {
+      const next = (currentShot + 1) % shots.length;
+      if (next === 0 && completeReel) {
+        // Switch to the higher-resolution native loop at a cut, never mid-motion.
+        currentShot = 0;
+        bgVid.src = completeReel;
+        bgVid.loop = true;
+        shots.forEach(url => URL.revokeObjectURL(url));
+        shots.length = 0;
+        syncBackground();
+      } else if (shots.length) {
+        playShot(next);
+      }
+    });
     async function loadBackground() {
       loading = true;
       updateToggle();
-      const intro = await bufferedClip('assets/highlights-intro.mp4').catch(() => null);
-      if (intro) {
-        bgVid.src = intro;
-        syncBackground();
+      for (const name of ['intro', 'middle', 'last']) {
+        const clip = await bufferedClip('assets/highlights-' + name + '.mp4').catch(() => null);
+        if (!clip) break;
+        shots.push(clip);
+        if (shots.length === 1) playShot(0);
+        else bgVid.loop = false;
       }
-      const complete = await bufferedClip(reel).catch(() => null);
+      completeReel = await bufferedClip(reel).catch(() => null);
       loading = false;
-      if (!intro) {
-        bgVid.src = complete || reel;
+      if (!shots.length) {
+        bgVid.src = completeReel || reel;
         syncBackground();
-      } else if (complete) {
-        // Loop the small opening shot until the full reel can take over at the first cut.
+      } else if (completeReel) {
         bgVid.loop = false;
-        bgVid.addEventListener('ended', () => {
-          bgVid.loop = true;
-          bgVid.src = complete;
-          bgVid.currentTime = 179 / 30;
-          URL.revokeObjectURL(intro);
-          syncBackground();
-        }, { once: true });
       }
     }
     function syncBackground() {
@@ -1284,7 +1300,8 @@
       bgVid.style.width = (width + overflow) + 'px';
       frameHero(bgVid.currentTime);
     }
-    function frameHero(t) {
+    function frameHero(localTime) {
+      const t = localTime + shotStarts[currentShot];
       const points = framing[t < 5.9666 ? 0 : t < 16.2 ? 1 : 2];
       let i = 1;
       while (i < points.length - 1 && t > points[i][0]) ++i;
@@ -1297,11 +1314,15 @@
     new ResizeObserver(sizeHero).observe(hero);
     bgVid.addEventListener('loadedmetadata', sizeHero);
     if ('requestVideoFrameCallback' in bgVid) {
+      let callback;
       function followFrame(_, frame) {
         frameHero(frame.mediaTime);
-        bgVid.requestVideoFrameCallback(followFrame);
+        callback = bgVid.requestVideoFrameCallback(followFrame);
       }
-      bgVid.addEventListener('loadedmetadata', () => bgVid.requestVideoFrameCallback(followFrame));
+      bgVid.addEventListener('loadedmetadata', () => {
+        if (callback !== undefined) bgVid.cancelVideoFrameCallback(callback);
+        callback = bgVid.requestVideoFrameCallback(followFrame);
+      });
     } else {
       // Older browsers still need smooth panning between timeupdate events.
       let animation;
