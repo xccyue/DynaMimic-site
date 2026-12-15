@@ -703,7 +703,6 @@
   <!-- Full-Bleed Cinematic Robotics Hero -->
   <header id="top" class="hero">
     <video id="heroBgVideo" class="hero-bg-video" muted loop playsinline preload="none" poster="assets/highlights.jpg" aria-hidden="true">
-      <source src="assets/highlights.mp4?v=2" type="video/mp4" />
     </video>
     <div class="hero-scrim"></div>
 
@@ -1197,27 +1196,71 @@
     let pausedByUser = motionPref.matches;
     const hero = bgVid.parentElement;
     let heroVisible = false;
+    // Use complete local blobs so network stalls cannot interrupt a playing shot.
+    const reel = 'assets/highlights.mp4?v=2';
+    let loading = false;
+    async function bufferedClip(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error('Video unavailable');
+      return URL.createObjectURL(await response.blob());
+    }
+    async function loadBackground() {
+      loading = true;
+      updateToggle();
+      const intro = await bufferedClip('assets/highlights-intro.mp4').catch(() => null);
+      if (intro) {
+        bgVid.src = intro;
+        syncBackground();
+      }
+      const complete = await bufferedClip(reel).catch(() => null);
+      loading = false;
+      if (!intro) {
+        bgVid.src = complete || reel;
+        syncBackground();
+      } else if (complete) {
+        // Loop the small opening shot until the full reel can take over at the first cut.
+        bgVid.loop = false;
+        bgVid.addEventListener('ended', () => {
+          bgVid.loop = true;
+          bgVid.src = complete;
+          bgVid.currentTime = 179 / 30;
+          URL.revokeObjectURL(intro);
+          syncBackground();
+        }, { once: true });
+      }
+    }
     function syncBackground() {
-      if (pausedByUser || !heroVisible || document.hidden || !fullVideo.paused) bgVid.pause();
-      else if (bgVid.paused) {
-        bgVid.preload = 'auto';
+      if (pausedByUser || !heroVisible || document.hidden || !fullVideo.paused) {
+        bgVid.pause();
+        return;
+      }
+      if (!bgVid.src && location.protocol === 'file:') bgVid.src = reel;
+      if (!bgVid.src) {
+        if (!loading) loadBackground();
+      } else if (bgVid.paused) {
         bgVid.play().catch(updateToggle);
       }
     }
+    function backgroundActive() {
+      return !bgVid.paused || (loading && !bgVid.src && !pausedByUser);
+    }
     function updateToggle() {
-      bgToggle.textContent = bgVid.paused ? 'Play BG' : 'Pause BG';
-      bgToggle.setAttribute('aria-label', bgVid.paused ? 'Play background highlights' : 'Pause background highlights');
+      bgToggle.textContent = backgroundActive() ? 'Pause BG' : 'Play BG';
+      bgToggle.setAttribute('aria-label', backgroundActive() ? 'Pause background highlights' : 'Play background highlights');
     }
     bgVid.onplay = bgVid.onpause = updateToggle;
+    bgVid.addEventListener('playing', () => bgVid.removeAttribute('poster'), { once: true });
     bgToggle.addEventListener('click', () => {
-      pausedByUser = !bgVid.paused;
+      pausedByUser = backgroundActive();
       if (!pausedByUser) fullVideo.pause();
       syncBackground();
+      updateToggle();
     });
     document.addEventListener('visibilitychange', syncBackground);
     motionPref.addEventListener('change', () => {
       pausedByUser = motionPref.matches;
       syncBackground();
+      updateToggle();
     });
     fullVideo.onplay = fullVideo.onpause = syncBackground;
     new IntersectionObserver(([entry]) => {
@@ -1254,10 +1297,11 @@
     new ResizeObserver(sizeHero).observe(hero);
     bgVid.addEventListener('loadedmetadata', sizeHero);
     if ('requestVideoFrameCallback' in bgVid) {
-      bgVid.requestVideoFrameCallback(function followFrame(_, frame) {
+      function followFrame(_, frame) {
         frameHero(frame.mediaTime);
         bgVid.requestVideoFrameCallback(followFrame);
-      });
+      }
+      bgVid.addEventListener('loadedmetadata', () => bgVid.requestVideoFrameCallback(followFrame));
     } else {
       // Older browsers still need smooth panning between timeupdate events.
       let animation;
