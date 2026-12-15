@@ -709,6 +709,32 @@
       .nav-links { display: none; }
       section { padding: 3.6rem 0; }
     }
+    #a3-sonic {scroll-margin-top:88px; margin:2.4rem 0; padding:2.1rem 0 2.2rem; border-block:1px solid var(--line);}
+    #a3-sonic h3 {font:800 clamp(1.34rem,2vw,1.68rem)/1.22 var(--font-display);letter-spacing:-.025em;}
+    #a3-sonic p {font-size:.96rem;line-height:1.66;color:var(--ink-2);margin-top:.75rem;max-width:850px;}
+    #a3-sonic strong {color:var(--ours);}
+    #a3-sonic .sonic-results {display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:2rem;align-items:start;margin-top:1.5rem;}
+    #a3-sonic .sonic-caption {font-size:.85rem;line-height:1.48;color:var(--ink-2);margin:0 0 .8rem;}
+    #a3-sonic .sonic-caption b {color:var(--ink);}
+    #a3-sonic table {font-size:.88rem;}
+    #a3-sonic td,#a3-sonic th {padding:.86rem .58rem;line-height:1.35;font-variant-numeric:tabular-nums;}
+    #a3-sonic tbody th {font-weight:500;}
+    #a3-sonic .ours th,#a3-sonic .ours td:last-child {color:var(--ours);font-weight:700;}
+    #a3-sonic .table-note {font-size:.82rem;color:#505b69;margin-top:1rem;}
+    #a3-sonic img {width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;cursor:zoom-in;}
+    #a3-sonic img:focus-visible {outline:2px solid var(--ours);outline-offset:3px;}
+    @media(max-width:950px){#a3-sonic .sonic-results{grid-template-columns:minmax(0,1fr);gap:1.8rem;} #a3-sonic img{max-width:590px;margin:auto;}}
+    @media(max-width:560px){#a3-sonic table {font-size:clamp(10px,2.9vw,14px);} #a3-sonic th,#a3-sonic td{padding:.72rem .12rem;font-size:inherit;} #a3-sonic .time{display:none;}}
+    .hero-metrics > a {text-decoration:none;color:inherit;}
+    .hero-metrics > a:hover .hm-label,.hero-metrics > a:focus-visible .hm-label {color:#fca5a5;text-decoration:underline;text-underline-offset:4px;}
+    .hero-metrics .hm-sub {color:rgba(255,255,255,.65);}
+    .hero-metrics .hm-label {text-wrap:balance;}
+    @media (max-width:540px) {
+      .hero-metrics {gap:1.15rem .8rem;}
+      .hero-metrics > * {min-width:0;}
+      .hero-metrics .hm-label {min-height:2.8em;line-height:1.4;}
+      .hero-metrics .hm-sub {font-size:.68rem;overflow-wrap:anywhere;}
+    }
   </style>
 </head>
 <body>
@@ -793,20 +819,20 @@
       </div>
 
       <div class="hero-metrics">
+        <a href="#a3-sonic" title="See the 32-step prediction comparison on 920 completed A3 SONIC windows">
+          <div class="hm-num"><span class="accent">&minus;52.5%</span></div>
+          <div class="hm-label">A3 SONIC · 32-Step WM Error</div>
+          <div class="hm-sub">70.70 &rarr; 33.57 mm (MPJPE)</div>
+        </a>
+        <div title="World model only, from SuperMimic to DynaMimic. Supplementary Section C.3.">
+          <div class="hm-num"><span class="accent">&minus;68.5%</span></div>
+          <div class="hm-label">World Model Parameters</div>
+          <div class="hm-sub">8.745M &rarr; 2.755M</div>
+        </div>
         <div>
-          <div class="hm-num"><span class="accent">&minus;18.6%</span></div>
+          <div class="hm-num">&minus;18.6%</div>
           <div class="hm-label">LAFAN1 Full-Clip MPJPE</div>
           <div class="hm-sub">1,284.42 &rarr; 1,045.39 mm (60 clips)</div>
-        </div>
-        <div>
-          <div class="hm-num"><span class="accent">&minus;19.7%</span></div>
-          <div class="hm-label">LAFAN1 Hard-18 Root-Rel</div>
-          <div class="hm-sub">61.53 &rarr; 49.41 mm (18 segments)</div>
-        </div>
-        <div>
-          <div class="hm-num">&minus;14.9%</div>
-          <div class="hm-label">A3 Parkour Terrain MPJPE</div>
-          <div class="hm-sub">66.15 &rarr; 56.28 mm (22 clips)</div>
         </div>
         <div>
           <div class="hm-num">&minus;10.8%</div>
@@ -1140,6 +1166,33 @@
         <p class="table-note">Removing closed-form forward dynamics causes the largest degradation (+36.87 mm MPJPE, +58.9% WM MSE), confirming it as the primary contributor.</p>
       </div>
 
+      <aside id="a3-sonic" aria-labelledby="sonic-title">
+        <div class="sec-eyebrow">A3 SONIC &middot; LAFAN1</div>
+        <h3 id="sonic-title">World-model prediction error</h3>
+        <p>Both world models start from identical states and receive the same recorded A3 SONIC actions. At 32 steps (640&nbsp;ms), DynaMimic reduces MPJPE from 70.70 to 33.57&nbsp;mm, a <strong>52.5% reduction</strong> relative to SuperMimic.</p>
+        <div class="sonic-results">
+          <div>
+            <div class="sonic-caption" id="s4-caption"><b>Table S4.</b> A3 SONIC prediction error by horizon (mm ↓)</div>
+            <div class="booktabs-wrap">
+              <table class="booktabs" aria-labelledby="s4-caption">
+                <thead>
+                  <tr><th scope="col" class="l">Steps</th><th scope="col">1</th><th scope="col">4</th><th scope="col">7</th><th scope="col">16</th><th scope="col">32</th></tr>
+                  <tr class="time"><th scope="row" class="l">Time (ms)</th><th>20</th><th>80</th><th>140</th><th>320</th><th>640</th></tr>
+                </thead>
+                <tbody>
+                  <tr><th class="l" scope="row">SuperMimic</th><td>2.38</td><td>8.01</td><td>12.84</td><td>27.18</td><td>70.70</td></tr>
+                  <tr class="ours"><th class="l" scope="row">DynaMimic</th><td>1.54</td><td>3.82</td><td>5.82</td><td>12.72</td><td>33.57</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="table-note">MPJPE measures the distance between predicted and simulated positions across 14 tracked links. Each of the 920 ten-second windows that A3 SONIC completed has equal weight. One step is 20 ms.</p>
+          </div>
+          <figure>
+            <figcaption class="sonic-caption"><b>Figure S1(b).</b> Error over 32 prediction steps</figcaption>
+            <img width="848" height="548" src="assets/a3_sonic_error.png" alt="On 920 A3 SONIC windows, the blue DynaMimic curve stays below the dashed orange SuperMimic curve across 32 forecast steps." data-zoom role="button" aria-label="Enlarge Figure S1(b), A3 SONIC prediction error" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}" />
+          </figure>
+        </div>
+      </aside>
       <!-- Figures 3 & 4 -->
       <div class="two-fig">
         <div class="fig-clean" style="margin-top: 0;">
