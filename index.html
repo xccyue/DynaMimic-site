@@ -121,7 +121,6 @@
       height: 100%;
       object-fit: cover;
       opacity: 0.44;
-      filter: saturate(0.95) contrast(1.06);
       transform: scale(1.02);
     }
     .hero-scrim {
@@ -249,7 +248,6 @@
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.08);
       color: #ffffff;
-      backdrop-filter: blur(8px);
     }
     .hbtn:hover {
       background: rgba(255, 255, 255, 0.18);
@@ -309,7 +307,6 @@
       font-family: var(--font-mono);
       font-size: 0.72rem;
       cursor: pointer;
-      backdrop-filter: blur(6px);
     }
     .bg-toggle:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.45); }
 
@@ -756,8 +753,8 @@
 
   <!-- Full-Bleed Cinematic Robotics Hero -->
   <header id="top" class="hero">
-    <video id="heroBgVideo" class="hero-bg-video" muted loop playsinline preload="metadata" poster="assets/highlights.jpg" aria-hidden="true">
-      <source src="assets/highlights.mp4" type="video/mp4" />
+    <video id="heroBgVideo" class="hero-bg-video" muted loop playsinline preload="none" poster="assets/highlights.jpg" aria-hidden="true">
+      <source src="assets/highlights.mp4?v=2" type="video/mp4" />
     </video>
     <div class="hero-scrim"></div>
 
@@ -1286,10 +1283,14 @@
     const motionPref = matchMedia('(prefers-reduced-motion: reduce)');
     const fullVideo = document.querySelector('.cinema-box video');
     let pausedByUser = motionPref.matches;
-    let heroVisible = true;
+    const hero = bgVid.parentElement;
+    let heroVisible = false;
     function syncBackground() {
       if (pausedByUser || !heroVisible || document.hidden || !fullVideo.paused) bgVid.pause();
-      else bgVid.play().catch(updateToggle);
+      else if (bgVid.paused) {
+        bgVid.preload = 'auto';
+        bgVid.play().catch(updateToggle);
+      }
     }
     function updateToggle() {
       bgToggle.textContent = bgVid.paused ? 'Play BG' : 'Pause BG';
@@ -1310,7 +1311,7 @@
     new IntersectionObserver(([entry]) => {
       heroVisible = entry.isIntersecting;
       syncBackground();
-    }).observe(bgVid);
+    }).observe(hero);
 
     // Keep A3 inside the portrait crop as it crosses the frame in the three original highlights.
     const framing = [
@@ -1318,20 +1319,45 @@
       [[5.97, .37], [8.4, .44], [11, .48], [14, .54], [16.2, .62]],
       [[16.2, .4], [18.7, .39], [20, .49], [21.2, .50]]
     ];
-    function frameHero() {
-      const t = bgVid.currentTime;
+    // Cache geometry only on resize. Pan the video layer without repainting the crop.
+    let overflow = 0, portrait = 0;
+    function sizeHero() {
+      const width = hero.clientWidth, height = hero.clientHeight;
+      const aspect = bgVid.videoWidth ? bgVid.videoWidth / bgVid.videoHeight : 960 / 462;
+      overflow = Math.max(0, height * aspect - width);
+      portrait = Math.max(0, Math.min(1, (1.65 - width / height) / 1.1));
+      bgVid.style.width = (width + overflow) + 'px';
+      frameHero(bgVid.currentTime);
+    }
+    function frameHero(t) {
       const points = framing[t < 5.9666 ? 0 : t < 16.2 ? 1 : 2];
       let i = 1;
       while (i < points.length - 1 && t > points[i][0]) ++i;
       const [t0, x0] = points[i-1], [t1, x1] = points[i];
       const x = x0 + (x1-x0)*(t-t0)/(t1-t0);
-      const portrait = Math.max(0, Math.min(1, (1.65 - bgVid.clientWidth/bgVid.clientHeight) / 1.1));
-      bgVid.style.objectPosition = (50 + (100*x-50)*portrait) + '% 50%';
-      bgVid.style.transform = t >= 16.2 ? 'scale(1.16)' : '';
+      const scale = t >= 16.2 ? 1.16 : 1.02;
+      const offset = -overflow * (0.5 + (x - 0.5) * portrait * scale);
+      bgVid.style.transform = `translate3d(${offset.toFixed(2)}px,0,0) scale(${scale})`;
     }
-    bgVid.addEventListener('timeupdate', frameHero);
-    window.addEventListener('resize', frameHero);
-    frameHero();
+    new ResizeObserver(sizeHero).observe(hero);
+    bgVid.addEventListener('loadedmetadata', sizeHero);
+    if ('requestVideoFrameCallback' in bgVid) {
+      bgVid.requestVideoFrameCallback(function followFrame(_, frame) {
+        frameHero(frame.mediaTime);
+        bgVid.requestVideoFrameCallback(followFrame);
+      });
+    } else {
+      // Older browsers still need smooth panning between timeupdate events.
+      let animation;
+      function followFrame() {
+        frameHero(bgVid.currentTime);
+        if (!bgVid.paused) animation = requestAnimationFrame(followFrame);
+      }
+      bgVid.addEventListener('play', followFrame);
+      bgVid.addEventListener('pause', () => cancelAnimationFrame(animation));
+      bgVid.addEventListener('seeked', () => frameHero(bgVid.currentTime));
+    }
+    sizeHero();
     updateToggle();
     syncBackground();
 
